@@ -36,73 +36,65 @@ The app parses a news sitemap in XML format by copying the sitemap URL, and surf
 ## Prerequisites
 
 - Node.js 18+
-- MySQL database
+- MySQL 8+
 
 ## Setup
 
-1. **Clone the repo**
+### 1. Clone the repo
 
 ```bash
 git clone https://github.com/IlCata-AI/news-sitemap-analyzer.git
 cd news-sitemap-analyzer
 ```
 
-2. **Install dependencies**
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-3. **Configure environment variables**
+### 3. Configure environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` with your values:
+Open `.env` and set a strong `SESSION_SECRET` (at least 32 random characters). The other defaults match the database created in the next step, so you only need to change them if you use different credentials.
 
-```
-SESSION_SECRET=a-long-random-string
-DB_HOST=localhost
-DB_USER=your_db_user
-DB_PASSWORD=your_db_password
-DB_NAME=your_db_name
-NODE_ENV=development
-PORT=3000
-```
+### 4. Create the database and schema
 
-4. **Create the users table**
-
-```sql
-CREATE TABLE users (
-  uid VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
-  email VARCHAR(255) UNIQUE NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-5. **Create a user account**
-
-Generate a bcrypt hash for your password (the project uses ES modules, so use `--input-type=module`):
+Run the included SQL script as your MySQL root user:
 
 ```bash
-node --input-type=module -e "import bcrypt from 'bcryptjs'; console.log(bcrypt.hashSync('your-password', 12));"
+mysql -u root -p < setup.sql
 ```
 
-Then insert the user:
+This creates:
+- a `sitemap_analyzer` database
+- a `sitemap_user` local user with password `CHANGE_ME_STRONG_PASSWORD`
+- the `users` table
 
-```sql
-INSERT INTO users (email, password_hash) VALUES ('your@email.com', '<hash from above>');
+> **Note:** `setup.sql` uses `CREATE ... IF NOT EXISTS`, so it is safe to re-run.
+
+### 5. Create your first user account
+
+```bash
+node scripts/create-user.mjs your@email.com yourpassword
 ```
 
-6. **Run the dev server**
+Copy the `INSERT` statement it prints and run it in MySQL:
+
+```bash
+mysql -u sitemap_user -p sitemap_analyzer
+```
+
+### 6. Start the dev server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) and log in with the credentials you created.
 
 ## Scripts
 
@@ -111,3 +103,4 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run dev` | Start dev server with hot reload |
 | `npm run build` | Build for production |
 | `npm run lint` | TypeScript type check |
+| `node scripts/create-user.mjs <email> <pass>` | Generate SQL to add a user |
