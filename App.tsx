@@ -1,11 +1,11 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   Cell
 } from 'recharts';
 import ExcelJS from 'exceljs';
-import { 
-  Search, Upload, Download, AlertCircle,
+import {
+  Search, Download, AlertCircle,
   Clock, FileText, LayoutGrid, Activity, ChevronDown, ChevronUp,
   ExternalLink, Trash2, Info, LogOut, Lock, User as UserIcon
 } from 'lucide-react';
@@ -35,14 +35,11 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SitemapAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isIndex, setIsIndex] = useState(false);
   const [sortConfig, setSortConfig] = useState<{ key: keyof NewsArticle; direction: 'asc' | 'desc' } | null>(null);
   const [filter, setFilter] = useState('');
   const [filterNode, setFilterNode] = useState<string | null>(null);
   const [filterSubDir, setFilterSubDir] = useState<string | null>(null);
   const [filterHour, setFilterHour] = useState<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
     fetch('/api/auth/me')
       .then(res => res.ok ? res.json() : null)
@@ -88,20 +85,14 @@ export default function App() {
     return response.text();
   };
 
-  const handleAnalyze = async (inputXml?: string) => {
+  const handleAnalyze = async () => {
     setLoading(true);
     setError(null);
     setResult(null);
-    setIsIndex(false);
 
     try {
-      let xml = inputXml;
-      if (!xml && url) {
-        xml = await fetchSitemap(url);
-      }
-
-      if (!xml) throw new Error("No XML content provided");
-
+      if (!url) throw new Error("No URL provided");
+      const xml = await fetchSitemap(url);
       const analysis = await parseSitemap(xml, fetchSitemap);
       setResult(analysis);
     } catch (err: any) {
@@ -109,18 +100,6 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const xml = event.target?.result as string;
-      handleAnalyze(xml);
-    };
-    reader.readAsText(file);
   };
 
   const exportToExcel = async () => {
@@ -173,8 +152,8 @@ export default function App() {
     let items = [...filteredArticles];
     if (sortConfig) {
       items.sort((a, b) => {
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
+        const aValue = sortConfig.key === 'pubDateOnly' ? a.normalizedDate : a[sortConfig.key];
+        const bValue = sortConfig.key === 'pubDateOnly' ? b.normalizedDate : b[sortConfig.key];
         if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
         if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
@@ -262,7 +241,6 @@ export default function App() {
   };
 
   const matrixGreen = '#00FF41';
-  const matrixDeep = '#003B00';
 
   if (authLoading) {
     return (
@@ -351,21 +329,7 @@ export default function App() {
               <span className="text-matrix-green/60">Operator: {user.email}</span>
               <span>Session: Active</span>
             </div>
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              className="matrix-button !px-3 h-9"
-              title="Upload XML"
-            >
-              <Upload className="w-3.5 h-3.5" />
-            </button>
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleFileUpload} 
-              className="hidden" 
-              accept=".xml" 
-            />
-            <button 
+            <button
               onClick={handleLogout}
               className="matrix-button !border-red-900 !text-red-500 hover:!bg-red-500/10 h-9 !px-3"
               title="End Session"
@@ -524,7 +488,7 @@ export default function App() {
                         cursor={{ fill: 'rgba(0, 255, 65, 0.05)' }}
                         contentStyle={{ backgroundColor: '#000', border: '1px solid #00FF41', borderRadius: '0', color: '#00FF41' }}
                         itemStyle={{ color: '#00FF41' }}
-                        formatter={(value: any, name: any, props: any) => {
+                        formatter={(value: any, name: any) => {
                           if (name === 'count') return [value, 'Articles'];
                           return [value, name];
                         }}

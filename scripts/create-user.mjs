@@ -10,5 +10,6 @@ if (!email || !password) {
 }
 
 const hash = bcrypt.hashSync(password, 12);
+const safeEmail = email.replace(/'/g, "''");
 console.log("\nRun this SQL to create the user:\n");
-console.log(`INSERT INTO users (email, password_hash) VALUES ('${email}', '${hash}');`);
+console.log(`INSERT INTO users (email, password_hash) VALUES ('${safeEmail}', '${hash}');`);
