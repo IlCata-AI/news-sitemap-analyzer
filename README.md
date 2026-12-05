@@ -141,4 +141,4 @@ The demo needs no database and no `.env` values. Load the demo sitemap and the f
 
 ## License
 
-Add your license here.
+MIT. See [LICENSE](LICENSE).

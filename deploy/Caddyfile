@@ -1,0 +1,17 @@
+# Caddy reverse proxy for the two instances.
+# Replace DOMINIO.cloud with the real domain before deploying.
+# Each instance listens on 127.0.0.1 only (see server.ts); Caddy is the only public entry point.
+
+# Public demo: no login, synthetic data, safe to show to anyone.
+demo.DOMINIO.cloud {
+    reverse_proxy 127.0.0.1:3001
+}
+
+# Private instance (login + database): reachable only from Tailscale addresses.
+# Tailscale assigns addresses in 100.64.0.0/10. Anything else gets a 403.
+analyzer.DOMINIO.cloud {
+    @fuoriTailnet not remote_ip 100.64.0.0/10
+    respond @fuoriTailnet 403
+
+    reverse_proxy 127.0.0.1:3002
+}
