@@ -2,7 +2,7 @@
 
 A web tool for **news SEO specialists and editorial teams**. Paste the URL of an XML news sitemap and get an immediate picture of what a publication has published recently: volume, sections, peak publishing hours and the structure of article URLs.
 
-**[Live demo](https://demo.example.com)** · runs on synthetic data, no login required *(replace with your URL)*
+**[Live demo](https://demo.ilcata.cloud)** · runs on synthetic data, no login required
 
 ## What it shows
 
@@ -119,7 +119,7 @@ The demo needs no database and no `.env` values. Load the demo sitemap and the f
        reverse_proxy 127.0.0.1:3000
    }
    ```
-3. For the public demo, run a second instance with `DEMO_MODE=true` on another port and another domain.
+3. For the public demo, run a second instance with `DEMO_MODE=true` on another port and another domain. The configuration used for the live instances (Caddy, systemd units, env templates) is in [`deploy/`](deploy/).
 
 ## Scripts
 
