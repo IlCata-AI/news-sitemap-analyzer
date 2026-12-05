@@ -29,6 +29,10 @@ declare module "express-serve-static-core" {
  */
 const DEMO_MODE = process.env.DEMO_MODE === "true";
 
+// Same cost factor as scripts/create-user.mjs. Used to compare against when the email
+// does not exist, so a missing account takes as long to reject as a wrong password.
+const TIMING_DUMMY_HASH = bcrypt.hashSync("timing-equalizer-not-a-real-password", 12);
+
 if (!DEMO_MODE) {
   const required = ["SESSION_SECRET", "DB_USER", "DB_PASSWORD", "DB_NAME"];
   for (const key of required) {
@@ -143,7 +147,10 @@ async function startServer() {
 
       try {
         const [rows]: any = await db.query("SELECT uid, email, password_hash FROM users WHERE email = ?", [email]);
-        if (rows.length === 0) return res.status(401).json({ error: "Invalid email or password" });
+        if (rows.length === 0) {
+          await bcrypt.compare(password, TIMING_DUMMY_HASH);
+          return res.status(401).json({ error: "Invalid email or password" });
+        }
 
         const valid = await bcrypt.compare(password, rows[0].password_hash);
         if (!valid) return res.status(401).json({ error: "Invalid email or password" });
