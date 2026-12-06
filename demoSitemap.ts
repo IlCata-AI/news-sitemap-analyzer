@@ -13,7 +13,7 @@ const SUBJECTS = ['The council', 'A regional bank', 'The national team', 'Local 
 const VERBS = ['announce', 'review', 'delay', 'expand', 'question', 'approve', 'launch', 'reject'];
 const OBJECTS = ['a new transport plan', 'quarterly results', 'the summer schedule', 'a funding round', 'the housing budget', 'a training programme', 'an updated forecast', 'the festival lineup'];
 
-const SITE = 'https://demo.example.com';
+const SITE = 'https://demo.ilcata.cloud';
 
 /** Small deterministic PRNG so the same "now" always produces the same sample. */
 function mulberry32(seed: number) {

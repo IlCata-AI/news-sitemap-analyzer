@@ -48,6 +48,7 @@
   "overrides": {
     "express-mysql-session": {
       "mysql2": "3.26.1"
-    }
+    },
+    "uuid": "^11.1.1"
   }
 }
