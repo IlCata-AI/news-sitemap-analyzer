@@ -2,7 +2,7 @@
 
 A web tool for **news SEO specialists and editorial teams**. Paste the URL of an XML news sitemap and get an immediate picture of what a publication has published recently: volume, sections, peak publishing hours and the structure of article URLs.
 
-**[Live demo](https://demo.example.com)** · runs on synthetic data, no login required *(replace with your URL)*
+**[Live demo](https://demo.ilcata.cloud)** · runs on synthetic data, no login required
 
 ## What it shows
 
